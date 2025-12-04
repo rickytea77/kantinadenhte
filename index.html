@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survey Pelanggan Kantin Aden Site HTE-HSM</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            border: none;
+            background: none;
+            font-size: 16px;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .radio-option input {
+            margin-right: 10px;
+        }
+
+        .star-rating {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .star {
+            font-size: 40px;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+            user-select: none;
+        }
+
+        .star.filled {
+            color: #ffc107;
+        }
+
+        .rating-display {
+            margin-left: 15px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .password-screen {
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .password-screen h2 {
+            color: #667eea;
+            margin-bottom: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .chart-container {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .survey-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .download-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn-download {
+            flex: 1;
+            padding: 12px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #667eea;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ Survey Pelanggan Kantin Aden Site HTE-HSM</h1>
+            <p>Survei ini bertujuan untuk mengidentifikasi preferensi menu dan tingkat kepuasan responden</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('form')">📝 Isi Survey</button>
+            <button class="tab" onclick="switchTab('analisa')">📊 Analisa</button>
+            <button class="tab" onclick="switchTab('data')">📋 Data Survey</button>
+        </div>
+
+        <div class="content">
+            <!-- TAB FORM SURVEY -->
+            <div id="form-tab" class="tab-content active">
+                <div id="alert-area"></div>
+                
+                <form id="surveyForm" onsubmit="submitSurvey(event)">
+                    <div class="form-group">
+                        <label>Nama <span class="required">*</span></label>
+                        <input type="text" id="nama" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Jabatan <span class="required">*</span></label>
+                        <input type="text" id="jabatan" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Masa Kerja</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="masaKerja" value="Kurang dari 1 tahun">
+                                Kurang dari 1 tahun
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="masaKerja" value="Antara 1-3 tahun">
+                                Antara 1-3 tahun
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="masaKerja" value="Diatas 3 tahun">
+                                Diatas 3 tahun
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="section-title">Section 1: Preferensi Masakan</div>
+
+                    <div class="form-group">
+                        <label>Jenis Menu Favorit</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="menuFavorit" value="Daging">
+                                🥩 Daging
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="menuFavorit" value="Ayam">
+                                🍗 Ayam
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="menuFavorit" value="Ikan">
+                                🐟 Ikan
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="menuFavorit" value="Vegetarian">
+                                🥗 Vegetarian
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Menu Daging Favorit</label>
+                        <textarea id="menuDaging" placeholder="Contoh: Rendang, Sate Kambing, Gulai..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Menu Ayam Favorit</label>
+                        <textarea id="menuAyam" placeholder="Contoh: Ayam Goreng, Ayam Bakar..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Menu Ikan Favorit</label>
+                        <textarea id="menuIkan" placeholder="Contoh: Ikan Bakar, Ikan Goreng..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Menu Sayur Favorit</label>
+                        <textarea id="menuSayur" placeholder="Contoh: Capcay, Tumis Kangkung..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Menu yang Ingin Ditambahkan</label>
+                        <textarea id="menuTambahan" placeholder="Menu baru yang ingin ditambahkan..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tingkat Kepedasan</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="kepedasan" value="Sangat pedas">
+                                🌶️🌶️🌶️ Sangat pedas
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="kepedasan" value="Pedas">
+                                🌶️🌶️ Pedas
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="kepedasan" value="Sedang">
+                                🌶️ Sedang
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="kepedasan" value="Tidak suka pedas">
+                                ❌ Tidak suka pedas
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Jenis Masakan Favorit</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="jenisMasakan" value="Berkuah">
+                                🍲 Berkuah
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="jenisMasakan" value="Digoreng">
+                                🍳 Digoreng
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="jenisMasakan" value="Dibakar / dipanggang">
+                                🔥 Dibakar / dipanggang
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="section-title">Section 2: Pelayanan</div>
+
+                    <div class="form-group">
+                        <label>Keramahan Pelayanan <span class="rating-display" id="keramahan-val">0/5</span></label>
+                        <div class="star-rating" id="keramahan-stars">
+                            <span class="star" onclick="setRating('keramahan', 1)">★</span>
+                            <span class="star" onclick="setRating('keramahan', 2)">★</span>
+                            <span class="star" onclick="setRating('keramahan', 3)">★</span>
+                            <span class="star" onclick="setRating('keramahan', 4)">★</span>
+                            <span class="star" onclick="setRating('keramahan', 5)">★</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Kecepatan Pelayanan <span class="rating-display" id="kecepatan-val">0/5</span></label>
+                        <div class="star-rating" id="kecepatan-stars">
+                            <span class="star" onclick="setRating('kecepatan', 1)">★</span>
+                            <span class="star" onclick="setRating('kecepatan', 2)">★</span>
+                            <span class="star" onclick="setRating('kecepatan', 3)">★</span>
+                            <span class="star" onclick="setRating('kecepatan', 4)">★</span>
+                            <span class="star" onclick="setRating('kecepatan', 5)">★</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Kebersihan Area Kantin <span class="rating-display" id="kebersihan-val">0/5</span></label>
+                        <div class="star-rating" id="kebersihan-stars">
+                            <span class="star" onclick="setRating('kebersihan', 1)">★</span>
+                            <span class="star" onclick="setRating('kebersihan', 2)">★</span>
+                            <span class="star" onclick="setRating('kebersihan', 3)">★</span>
+                            <span class="star" onclick="setRating('kebersihan', 4)">★</span>
+                            <span class="star" onclick="setRating('kebersihan', 5)">★</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn">📤 Kirim Survey</button>
+                </form>
+    <div style="font-size: 42px; color: #4CAF50; margin-bottom: 10px;">✔</div>
+    <div>Terima kasih! Survey Anda sudah terkirim.</div>
+</div>
+
+            </div>
+
+            <!-- TAB ANALISA -->
+            <div id="analisa-tab" class="tab-content">
+                <div id="password-screen-analisa" class="password-screen">
+                    <h2>🔒 Password untuk Analisa</h2>
+                    <div style="max-width: 400px; margin: 0 auto;">
+                        <input type="password" id="pass-analisa" ="Password: adenhte2025" style="width: 100%; padding: 12px; margin-bottom: 15px; border: 2px solid #e0e0e0; border-radius: 10px;">
+                        <button class="btn" onclick="unlockAnalisa()">🔓 Buka</button>
+                    </div>
+                </div>
+
+                <div id="analisa-content" style="display: none;">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="total-survey">0</div>
+                            <div>Total Survey</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="avg-keramahan">0★</div>
+                            <div>Keramahan</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="avg-kecepatan">0★</div>
+                            <div>Kecepatan</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="avg-kebersihan">0★</div>
+                            <div>Kebersihan</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3>📊 Rating Pelayanan</h3>
+                        <canvas id="ratingChart"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3>🍽️ Menu Favorit</h3>
+                        <canvas id="menuChart"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3>🌶️ Tingkat Kepedasan</h3>
+                        <canvas id="kepedasanChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB DATA -->
+            <div id="data-tab" class="tab-content">
+                <div id="password-screen-data" class="password-screen">
+                    <h2>🔒 Password untuk Data</h2>
+                    <div style="max-width: 400px; margin: 0 auto;">
+                        <input type="password" id="pass-data" ="Password: adenhte2025" style="width: 100%; padding: 12px; margin-bottom: 15px; border: 2px solid #e0e0e0; border-radius: 10px;">
+                        <button class="btn" onclick="unlockData()">🔓 Buka</button>
+                    </div>
+                </div>
+
+                <div id="data-content" style="display: none;">
+                    <div class="download-section">
+                        <button class="btn-download" onclick="downloadCSV()">⬇️ Download CSV</button>
+                        <button class="btn-download" onclick="downloadJSON()">⬇️ Download JSON</button>
+                    </div>
+                    <div id="survey-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const PASSWORD = "adenhte2025";
+        let surveys = JSON.parse(localStorage.getItem('kantinSurveys')) || [];
+        let ratings = { keramahan: 0, kecepatan: 0, kebersihan: 0 };
+        let charts = {};
+
+        function setRating(type, value) {
+            ratings[type] = value;
+            document.getElementById(type + '-val').textContent = value + '/5';
+            
+            const stars = document.querySelectorAll('#' + type + '-stars .star');
+            stars.forEach((star, index) => {
+                if (index < value) {
+                    star.classList.add('filled');
+                } else {
+                    star.classList.remove('filled');
+                }
+            });
+        }
+
+        function submitSurvey(e) {
+            e.preventDefault();
+            
+            if (ratings.keramahan === 0 || ratings.kecepatan === 0 || ratings.kebersihan === 0) {
+                alert('⚠️ Mohon berikan rating untuk semua aspek pelayanan!');
+                return;
+            }
+
+            const survey = {
+                id: Date.now(),
+                timestamp: new Date().toISOString(),
+                nama: document.getElementById('nama').value,
+                jabatan: document.getElementById('jabatan').value,
+                masaKerja: document.querySelector('input[name="masaKerja"]:checked')?.value || '-',
+                menuFavorit: document.querySelector('input[name="menuFavorit"]:checked')?.value || '-',
+                menuDaging: document.getElementById('menuDaging').value || '-',
+                menuAyam: document.getElementById('menuAyam').value || '-',
+                menuIkan: document.getElementById('menuIkan').value || '-',
+                menuSayur: document.getElementById('menuSayur').value || '-',
+                menuTambahan: document.getElementById('menuTambahan').value || '-',
+                kepedasan: document.querySelector('input[name="kepedasan"]:checked')?.value || '-',
+                jenisMasakan: document.querySelector('input[name="jenisMasakan"]:checked')?.value || '-',
+                keramahan: ratings.keramahan,
+                kecepatan: ratings.kecepatan,
+                kebersihan: ratings.kebersihan
+            };
+
+            surveys.push(survey);
+            localStorage.setItem('kantinSurveys', JSON.stringify(surveys));
+
+            document.getElementById('alert-area').innerHTML = '<div class="alert alert-success">✅ Survey berhasil dikirim! Terima kasih.</div>';
+            
+            setTimeout(() => {
+                document.getElementById('surveyForm').reset();
+                ratings = { keramahan: 0, kecepatan: 0, kebersihan: 0 };
+                document.querySelectorAll('.star').forEach(s => s.classList.remove('filled'));
+                document.querySelectorAll('.rating-display').forEach(d => d.textContent = '0/5');
+                document.getElementById('alert-area').innerHTML = '';
+            }, 2000);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + '-tab').classList.add('active');
+        }
+
+        function unlockAnalisa() {
+            if (document.getElementById('pass-analisa').value === PASSWORD) {
+                document.getElementById('password-screen-analisa').style.display = 'none';
+                document.getElementById('analisa-content').style.display = 'block';
+                loadAnalytics();
+            } else {
+                alert('❌ Password salah!');
+            }
+        }
+
+        function unlockData() {
+            if (document.getElementById('pass-data').value === PASSWORD) {
+                document.getElementById('password-screen-data').style.display = 'none';
+                document.getElementById('data-content').style.display = 'block';
+                loadData();
+            } else {
+                alert('❌ Password salah!');
+            }
+        }
+
+        function loadAnalytics() {
+            if (surveys.length === 0) return;
+
+            const total = surveys.length;
+            const avgK = (surveys.reduce((s, v) => s + v.keramahan, 0) / total).toFixed(1);
+            const avgKe = (surveys.reduce((s, v) => s + v.kecepatan, 0) / total).toFixed(1);
+            const avgKeb = (surveys.reduce((s, v) => s + v.kebersihan, 0) / total).toFixed(1);
+
+            document.getElementById('total-survey').textContent = total;
+            document.getElementById('avg-keramahan').textContent = avgK + '★';
+            document.getElementById('avg-kecepatan').textContent = avgKe + '★';
+            document.getElementById('avg-kebersihan').textContent = avgKeb + '★';
+
+            if (charts.rating) charts.rating.destroy();
+            charts.rating = new Chart(document.getElementById('ratingChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Keramahan', 'Kecepatan', 'Kebersihan'],
+                    datasets: [{
+                        label: 'Rating',
+                        data: [avgK, avgKe, avgKeb],
+                        backgroundColor: ['#667eea', '#764ba2', '#f093fb']
+                    }]
+                },
+                options: { scales: { y: { beginAtZero: true, max: 5 } } }
+            });
+
+            const menuData = {};
+            surveys.forEach(s => {
+                if (s.menuFavorit !== '-') menuData[s.menuFavorit] = (menuData[s.menuFavorit] || 0) + 1;
+            });
+
+            if (charts.menu) charts.menu.destroy();
+            charts.menu = new Chart(document.getElementById('menuChart'), {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(menuData),
+                    datasets: [{
+                        data: Object.values(menuData),
+                        backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe']
+                    }]
+                }
+            });
+
+            const kepedasanData = {};
+            surveys.forEach(s => {
+                if (s.kepedasan !== '-') kepedasanData[s.kepedasan] = (kepedasanData[s.kepedasan] || 0) + 1;
+            });
+
+            if (charts.kepedasan) charts.kepedasan.destroy();
+            charts.kepedasan = new Chart(document.getElementById('kepedasanChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(kepedasanData),
+                    datasets: [{
+                        data: Object.values(kepedasanData),
+                        backgroundColor: ['#e74c3c', '#e67e22', '#f39c12', '#27ae60']
+                    }]
+                }
+            });
+        }
+
+        function loadData() {
+            if (surveys.length === 0) {
+                document.getElementById('survey-list').innerHTML = '<div style="text-align:center;padding:40px;color:#999">Belum ada data</div>';
+                return;
+            }
+
+            document.getElementById('survey-list').innerHTML = surveys.map(s => `
+                <div class="survey-item">
+                    <strong>${s.nama}</strong> - ${s.jabatan}<br>
+                    <small>${new Date(s.timestamp).toLocaleString('id-ID')}</small><br>
+                    <div style="margin-top:10px">
+                        Keramahan: ${s.keramahan}★ | Kecepatan: ${s.kecepatan}★ | Kebersihan: ${s.kebersihan}★<br>
+                        Menu Favorit: ${s.menuFavorit}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function downloadCSV() {
+            let csv = 'Nama,Jabatan,Masa Kerja,Menu Favorit,Keramahan,Kecepatan,Kebersihan\n';
+            surveys.forEach(s => {
+                csv += `${s.nama},${s.jabatan},${s.masaKerja},${s.menuFavorit},${s.keramahan},${s.kecepatan},${s.kebersihan}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'survey-kantin-' + Date.now() + '.csv';
+            a.click();
+        }
+
+        function downloadJSON() {
+            const blob = new Blob([JSON.stringify(surveys, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'survey-kantin-' + Date.now() + '.json';
+            a.click();
+        }
+    </script>
+</body>
+</html>
